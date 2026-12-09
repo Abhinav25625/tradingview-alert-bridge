@@ -1,0 +1,31 @@
+// EXAMPLE ONLY - not a trading recommendation. It exists to show the alert
+// message format the bridge expects. Test on paper before anything else.
+//@version=5
+strategy("EMA cross (alert example)", overlay=true, pyramiding=0)
+
+fastLen = input.int(9, "Fast EMA", minval=1)
+slowLen = input.int(21, "Slow EMA", minval=2)
+qty     = input.int(75, "Order quantity", minval=1)
+
+// Put your own secret here (must match WEBHOOK_SECRET on the bridge).
+// Anyone who can see the alert text can see the secret: keep the alert private.
+secret = "change-me-webhook-secret"
+
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+
+// {{strategy.order.action}} becomes "buy" or "sell"; the bridge upper-cases it.
+// The alert_id makes the same bar's alert recognisable if TradingView sends it twice.
+entryMsg = '{"secret": "' + secret + '", "alert_id": "{{ticker}}-{{time}}-{{strategy.order.action}}", "symbol": "{{ticker}}", "action": "{{strategy.order.action}}", "qty": ' + str.tostring(qty) + ', "price": {{close}}, "strategy": "ema_cross"}'
+exitMsg  = '{"secret": "' + secret + '", "alert_id": "{{ticker}}-{{time}}-exit", "symbol": "{{ticker}}", "action": "EXIT", "price": {{close}}, "strategy": "ema_cross"}'
+
+longCond  = ta.crossover(fast, slow)
+shortCond = ta.crossunder(fast, slow)
+
+if longCond
+    strategy.entry("Long", strategy.long, qty=qty, alert_message=entryMsg)
+if shortCond
+    strategy.close("Long", alert_message=exitMsg)
+
+plot(fast, "Fast EMA", color=color.teal)
+plot(slow, "Slow EMA", color=color.orange)
