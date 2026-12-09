@@ -1,5 +1,7 @@
 # TradingView Alert Bridge
 
+[![tests](https://github.com/Abhinav25625/tradingview-alert-bridge/actions/workflows/tests.yml/badge.svg)](https://github.com/Abhinav25625/tradingview-alert-bridge/actions/workflows/tests.yml)
+
 A small FastAPI service that receives TradingView webhook alerts and turns them into orders through a pluggable broker layer. The point of the project is the safety logic around the order: authentication, duplicate protection, trading hours, size and loss limits, a kill switch, reconciliation and safe retries. It ships with a **paper broker only** (simulated fills), so you can run and read all of it without risking money.
 
 ## Features
